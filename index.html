@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>محول العملات السورية</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;padding:25px 18px;
+font-family:Tahoma,Arial,sans-serif;color:#fff;
+background:radial-gradient(ellipse at 50% 0%,#12334b 0%,#0b1525 40%,#050811 100%);
+}
+.container{max-width:480px;margin:auto}
+.header{text-align:center;padding:25px 0 30px}
+.logo{
+width:65px;height:65px;margin:auto auto 15px;
+border-radius:22px;background:linear-gradient(135deg,#13c9d5,#1766a4);
+display:grid;place-items:center;font-size:30px;
+box-shadow:0 0 35px #0abdc955
+}
+h1{font-size:23px;margin:0 0 8px}
+.subtitle{color:#8ea7bb;font-size:13px}
+.glass{
+background:linear-gradient(135deg,#ffffff12,#ffffff04);
+border:1px solid #ffffff19;
+border-radius:23px;padding:20px;margin-bottom:17px;
+backdrop-filter:blur(20px);
+box-shadow:0 12px 35px #0005,inset 0 1px #ffffff12;
+}
+.section-title{font-size:14px;color:#a8c5d5;margin-bottom:16px}
+.rate-input{
+width:100%;padding:15px;border-radius:13px;
+border:1px solid #22bed566;background:#081625;
+color:#fff;font-size:22px;font-weight:bold;
+outline:none;text-align:center;direction:ltr
+}
+.rate-note{text-align:center;color:#7895a9;font-size:11px;margin-top:12px}
+.currency{margin-bottom:18px}
+.currency:last-child{margin-bottom:0}
+.currency label{display:flex;justify-content:space-between;
+font-size:13px;color:#b8cbd8;margin-bottom:9px}
+.currency input{
+width:100%;padding:17px 15px;border-radius:14px;
+border:1px solid #ffffff20;background:#071321cc;
+color:#fff;font-size:22px;font-weight:bold;
+outline:none;direction:ltr;text-align:left;
+transition:.2s
+}
+.currency input:focus{border-color:#20c6d5;box-shadow:0 0 15px #13c9d522}
+.symbol{color:#20cbd5;font-size:12px}
+.swap{text-align:center;color:#20cbd5;font-size:20px;margin:-5px 0 13px}
+button{
+width:100%;padding:15px;border:1px solid #ffffff20;
+border-radius:14px;background:linear-gradient(120deg,#087d91,#164b82);
+color:white;font-size:15px;font-weight:bold;cursor:pointer;
+margin-top:12px
+}
+.footer{text-align:center;color:#627d91;font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+<div class="logo">⇄</div>
+<h1>محول العملات السورية</h1>
+<div class="subtitle">تحويل فوري بين الدولار والليرة السورية</div>
+</div>
+
+<div class="glass">
+<div class="section-title">⚙️ إعدادات سعر الصرف</div>
+<label style="display:block;color:#a8c5d5;font-size:12px;margin-bottom:10px">
+سعر الدولار مقابل الليرة السورية القديمة
+</label>
+<input class="rate-input" id="rate" type="number" value="15000" min="0.000001" step="any">
+<div class="rate-note">1 دولار = سعر الصرف القديم</div>
+</div>
+
+<div class="glass">
+<div class="section-title">💱 محول العملات</div>
+
+<div class="currency">
+<label><span>🇺🇸 الدولار الأمريكي</span><span class="symbol">USD</span></label>
+<input id="usd" type="text" inputmode="decimal" placeholder="0.00">
+</div>
+
+<div class="swap">⇅</div>
+
+<div class="currency">
+<label><span>🇸🇾 الليرة السورية الجديدة</span><span class="symbol">SYP NEW</span></label>
+<input id="new" type="text" inputmode="decimal" placeholder="0.00">
+</div>
+
+<div class="swap">⇅</div>
+
+<div class="currency">
+<label><span>🇸🇾 الليرة السورية القديمة</span><span class="symbol">SYP OLD</span></label>
+<input id="old" type="text" inputmode="decimal" placeholder="0.00">
+</div>
+
+<button onclick="clearAll()">مسح القيم</button>
+</div>
+
+<div class="footer">
+جميع التحويلات فورية حسب سعر الصرف الذي تحدده
+<br><br>
+SYRIAN CURRENCY CONVERTER
+</div>
+</div>
+
+<script>
+const rate=document.getElementById('rate');
+const usd=document.getElementById('usd');
+const newer=document.getElementById('new');
+const old=document.getElementById('old');
+
+function number(v){
+return Number(String(v).replace(/,/g,'').trim());
+}
+function format(v){
+if(!Number.isFinite(v)) return '';
+return new Intl.NumberFormat('en-US',{
+maximumFractionDigits:4
+}).format(v);
+}
+function convert(source){
+const r=number(rate.value);
+if(!Number.isFinite(r)||r<=0){
+return;
+}
+let u,n,o;
+const value=number(source.value);
+if(source.value.trim()===''||!Number.isFinite(value)){
+return;
+}
+if(source===usd){
+u=value;o=u*r;n=o/100;
+}else if(source===newer){
+n=value;o=n*100;u=o/r;
+}else{
+o=value;n=o/100;u=o/r;
+}
+usd.value=source===usd?format(u):format(u);
+newer.value=source===newer?format(n):format(n);
+old.value=source===old?format(o):format(o);
+}
+usd.addEventListener('input',()=>convert(usd));
+newer.addEventListener('input',()=>convert(newer));
+old.addEventListener('input',()=>convert(old));
+
+rate.addEventListener('input',()=>{
+if(usd.value)convert(usd);
+else if(newer.value)convert(newer);
+else if(old.value)convert(old);
+save();
+});
+
+function clearAll(){
+usd.value='';newer.value='';old.value='';
+}
+function save(){
+localStorage.setItem('syrian_rate',rate.value);
+}
+rate.addEventListener('change',save);
+const saved=localStorage.getItem('syrian_rate');
+if(saved)rate.value=saved;
+</script>
+</body>
+</html>
